@@ -1,4 +1,4 @@
-import { isSupabaseAdminConfigured } from '@/lib/supabase/config';
+import { shouldUseDemoFallback } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import type { Database } from '@/types/database';
 import type { DeliveryAddress } from '@/types/domain';
@@ -29,7 +29,7 @@ function mapDeliveryAddress(row: DeliveryAddressRow): DeliveryAddress {
 
 export const deliveryAddressRepository = {
   async findById(addressId: string): Promise<DeliveryAddress | null> {
-    if (!isSupabaseAdminConfigured()) {
+    if (shouldUseDemoFallback(true)) {
       return demoStore.getAddressById(addressId);
     }
 

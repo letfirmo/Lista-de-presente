@@ -427,6 +427,17 @@ export const demoStore = {
       );
     }
 
+    if (
+      params.pixTxid &&
+      store.contributions.some((item) => item.pixTxid === params.pixTxid)
+    ) {
+      throw new DomainError(
+        'DUPLICATE_PIX_TXID',
+        'Este pagamento Pix já foi registrado anteriormente.',
+        409
+      );
+    }
+
     const now = new Date().toISOString();
     let contribution: Contribution;
 

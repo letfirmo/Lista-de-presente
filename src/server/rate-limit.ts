@@ -8,23 +8,55 @@ export interface RateLimitResult {
 }
 
 const buckets = new Map<string, RateLimitEntry>();
-const CLEANUP_THRESHOLD = 2000;
+const MAX_BUCKETS = 1000;
 
-export function getClientIp(request: Request): string {
-  const forwardedFor = request.headers.get('x-forwarded-for');
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(',')[0]?.trim();
-    if (firstIp) {
-      return firstIp;
-    }
+function extractFirstIp(headerValue: string | null): string | null {
+  if (!headerValue) {
+    return null;
   }
 
-  const realIp = request.headers.get('x-real-ip')?.trim();
+  const firstIp = headerValue.split(',')[0]?.trim();
+  return firstIp && firstIp.length > 0 ? firstIp : null;
+}
+
+export function getClientIp(request: Request): string {
+  const vercelForwardedFor = extractFirstIp(
+    request.headers.get('x-vercel-forwarded-for')
+  );
+  if (vercelForwardedFor) {
+    return vercelForwardedFor;
+  }
+
+  const realIp = extractFirstIp(request.headers.get('x-real-ip'));
   if (realIp) {
     return realIp;
   }
 
+  const forwardedFor = extractFirstIp(request.headers.get('x-forwarded-for'));
+  if (forwardedFor) {
+    return forwardedFor;
+  }
+
   return 'unknown';
+}
+
+function evictExpiredOrOldestBuckets(windowStart: number): void {
+  for (const [key, entry] of buckets.entries()) {
+    const recent = entry.timestamps.filter((ts) => ts > windowStart);
+    if (recent.length === 0) {
+      buckets.delete(key);
+    } else {
+      entry.timestamps = recent;
+    }
+  }
+
+  while (buckets.size >= MAX_BUCKETS) {
+    const oldestKey = buckets.keys().next().value;
+    if (oldestKey === undefined) {
+      break;
+    }
+    buckets.delete(oldestKey);
+  }
 }
 
 export function checkRateLimit(
@@ -34,19 +66,13 @@ export function checkRateLimit(
 ): RateLimitResult {
   const now = Date.now();
   const windowStart = now - windowMs;
+  const existingEntry = buckets.get(bucketKey);
 
-  if (buckets.size > CLEANUP_THRESHOLD) {
-    for (const [key, entry] of buckets.entries()) {
-      const recent = entry.timestamps.filter((ts) => ts > windowStart);
-      if (recent.length === 0) {
-        buckets.delete(key);
-      } else {
-        entry.timestamps = recent;
-      }
-    }
+  if (!existingEntry && buckets.size >= MAX_BUCKETS) {
+    evictExpiredOrOldestBuckets(windowStart);
   }
 
-  const entry = buckets.get(bucketKey) ?? { timestamps: [] };
+  const entry = existingEntry ?? { timestamps: [] };
   const recentTimestamps = entry.timestamps.filter((ts) => ts > windowStart);
 
   if (recentTimestamps.length >= limit) {

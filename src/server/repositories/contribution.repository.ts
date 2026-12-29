@@ -1,4 +1,4 @@
-import { isSupabaseAdminConfigured, isSupabaseConfigured } from '@/lib/supabase/config';
+import { shouldUseDemoFallback } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { DomainError } from '@/server/errors';
@@ -120,7 +120,7 @@ export const contributionRepository = {
     giftListId: string,
     limit = 50
   ): Promise<PublicGuestMessage[]> {
-    if (!isSupabaseConfigured()) {
+    if (shouldUseDemoFallback(false)) {
       return demoStore.getPublicMessagesByListId(giftListId, limit);
     }
 
@@ -142,7 +142,7 @@ export const contributionRepository = {
   async claimOrContributeGift(
     params: ClaimOrContributeParams
   ): Promise<Contribution> {
-    if (!isSupabaseAdminConfigured()) {
+    if (shouldUseDemoFallback(true)) {
       return demoStore.claimOrContribute(params);
     }
 

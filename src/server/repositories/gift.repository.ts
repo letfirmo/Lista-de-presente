@@ -1,4 +1,4 @@
-import { isSupabaseAdminConfigured, isSupabaseConfigured } from '@/lib/supabase/config';
+import { shouldUseDemoFallback } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
@@ -45,7 +45,7 @@ function mapGift(row: GiftRow): Gift {
 
 export const giftRepository = {
   async findPublicGiftsByListId(giftListId: string): Promise<PublicGift[]> {
-    if (!isSupabaseConfigured()) {
+    if (shouldUseDemoFallback(false)) {
       return demoStore.getPublicGiftsByListId(giftListId);
     }
 
@@ -66,7 +66,7 @@ export const giftRepository = {
   },
 
   async findPublicGiftById(giftId: string): Promise<PublicGift | null> {
-    if (!isSupabaseConfigured()) {
+    if (shouldUseDemoFallback(false)) {
       return demoStore.getPublicGiftById(giftId);
     }
 
@@ -86,7 +86,7 @@ export const giftRepository = {
   },
 
   async findInternalGiftById(giftId: string): Promise<Gift | null> {
-    if (!isSupabaseAdminConfigured()) {
+    if (shouldUseDemoFallback(true)) {
       return demoStore.getInternalGiftById(giftId);
     }
 

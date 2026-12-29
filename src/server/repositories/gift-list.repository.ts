@@ -1,6 +1,7 @@
-import { isSupabaseAdminConfigured, isSupabaseConfigured } from '@/lib/supabase/config';
+import { shouldUseDemoFallback } from '@/lib/supabase/config';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { DomainError } from '@/server/errors';
 import type { Database } from '@/types/database';
 import type { GiftList, PublicGiftList } from '@/types/domain';
 
@@ -53,7 +54,7 @@ function mapGiftList(row: GiftListRow): GiftList {
 
 export const giftListRepository = {
   async findActivePublicLists(): Promise<PublicGiftList[]> {
-    if (!isSupabaseConfigured()) {
+    if (shouldUseDemoFallback(false)) {
       return demoStore.getActivePublicLists();
     }
 
@@ -65,14 +66,22 @@ export const giftListRepository = {
       .order('created_at', { ascending: false });
 
     if (error) {
-      throw new Error(`Erro ao carregar listas públicas: ${error.message}`);
+      console.error('[giftListRepository.findActivePublicLists]', {
+        code: error.code,
+        message: error.message,
+      });
+      throw new DomainError(
+        'GIFT_LIST_FETCH_ERROR',
+        'Não foi possível carregar as listas públicas no momento.',
+        500
+      );
     }
 
     return (data ?? []).map(mapPublicGiftList);
   },
 
   async findActivePublicListBySlug(slug: string): Promise<PublicGiftList | null> {
-    if (!isSupabaseConfigured()) {
+    if (shouldUseDemoFallback(false)) {
       return demoStore.getActivePublicListBySlug(slug);
     }
 
@@ -85,14 +94,22 @@ export const giftListRepository = {
       .maybeSingle();
 
     if (error) {
-      throw new Error(`Erro ao buscar lista "${slug}": ${error.message}`);
+      console.error('[giftListRepository.findActivePublicListBySlug]', {
+        code: error.code,
+        message: error.message,
+      });
+      throw new DomainError(
+        'GIFT_LIST_FETCH_ERROR',
+        'Não foi possível carregar a lista de presentes no momento.',
+        500
+      );
     }
 
     return data ? mapPublicGiftList(data) : null;
   },
 
   async findInternalListById(id: string): Promise<GiftList | null> {
-    if (!isSupabaseAdminConfigured()) {
+    if (shouldUseDemoFallback(true)) {
       return demoStore.getInternalListById(id);
     }
 
@@ -104,7 +121,15 @@ export const giftListRepository = {
       .maybeSingle();
 
     if (error) {
-      throw new Error(`Erro ao buscar configuração interna da lista: ${error.message}`);
+      console.error('[giftListRepository.findInternalListById]', {
+        code: error.code,
+        message: error.message,
+      });
+      throw new DomainError(
+        'GIFT_LIST_FETCH_ERROR',
+        'Não foi possível carregar as configurações da lista no momento.',
+        500
+      );
     }
 
     return data ? mapGiftList(data) : null;
