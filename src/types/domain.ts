@@ -127,6 +127,16 @@ export interface Contribution {
   updatedAt: string;
 }
 
+export interface ContributionReceipt {
+  id: string;
+  giftId: string;
+  status: ContributionStatus;
+  amountCents: number | null;
+  quantity: number;
+  pixTxid: string | null;
+  createdAt: string;
+}
+
 export interface PublicGuestMessage {
   id: string;
   giftListId: string;

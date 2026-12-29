@@ -107,15 +107,30 @@ export const pixService = {
     }
 
     const txid = generatePixTxid('PRES');
-    const brCode = generatePixBrCode({
-      pixKey: giftList.pixKey,
-      pixKeyType: giftList.pixKeyType,
-      recipientName: giftList.pixRecipientName,
-      recipientCity: giftList.pixRecipientCity,
-      amountCents,
-      txid,
-      description: gift.title,
-    });
+    let brCode: string;
+
+    try {
+      brCode = generatePixBrCode({
+        pixKey: giftList.pixKey,
+        pixKeyType: giftList.pixKeyType,
+        recipientName: giftList.pixRecipientName,
+        recipientCity: giftList.pixRecipientCity,
+        amountCents,
+        txid,
+        description: gift.title,
+      });
+    } catch (error) {
+      console.error('[pixService.generatePixPayloadForGift] Invalid Pix config', {
+        giftId: gift.id,
+        giftListId: giftList.id,
+        error,
+      });
+      throw new DomainError(
+        'INVALID_GIFT_CONFIG',
+        'A configuração de Pix desta lista está inválida no momento. Avise os anfitriões.',
+        500
+      );
+    }
 
     return {
       giftId: gift.id,

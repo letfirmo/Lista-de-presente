@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { createContributionSchema } from '@/lib/schemas';
-import type { Contribution, PublicGift } from '@/types/domain';
+import type { ContributionReceipt, PublicGift } from '@/types/domain';
 
 export interface SubmitContributionInput {
   guestName: string;
@@ -16,9 +16,17 @@ export interface SubmitContributionInput {
   website?: string;
 }
 
-export interface SubmitContributionResult {
-  contribution: Contribution;
+interface CreateContributionApiResponse {
+  contribution: ContributionReceipt;
   updatedGift: PublicGift;
+}
+
+export interface SubmitContributionResult extends CreateContributionApiResponse {
+  submittedGuest: {
+    guestName: string;
+    guestMessage?: string;
+    isMessagePublic: boolean;
+  };
 }
 
 interface ApiErrorPayload {
@@ -86,7 +94,17 @@ export function useReserveGift() {
         return null;
       }
 
-      return (await response.json()) as SubmitContributionResult;
+      const apiResponse =
+        (await response.json()) as CreateContributionApiResponse;
+
+      return {
+        ...apiResponse,
+        submittedGuest: {
+          guestName: parsed.data.guestName,
+          guestMessage: parsed.data.guestMessage,
+          isMessagePublic: parsed.data.isMessagePublic,
+        },
+      };
     } catch {
       setErrorMessage(
         'Erro de conexão ao enviar sua reserva. Verifique sua internet e tente novamente.'

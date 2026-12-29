@@ -2,10 +2,10 @@ import { createContributionSchema, giftIdParamSchema } from '@/lib/schemas';
 import { DomainError } from '@/server/errors';
 import { contributionRepository } from '@/server/repositories/contribution.repository';
 import { giftRepository } from '@/server/repositories/gift.repository';
-import type { Contribution, PublicGift } from '@/types/domain';
+import type { ContributionReceipt, PublicGift } from '@/types/domain';
 
 export interface CreateContributionResult {
-  contribution: Contribution;
+  contribution: ContributionReceipt;
   updatedGift: PublicGift;
 }
 
@@ -57,6 +57,16 @@ export const contributionService = {
     const updatedGift =
       (await giftRepository.findPublicGiftById(giftId)) ?? gift;
 
-    return { contribution, updatedGift };
+    const receipt: ContributionReceipt = {
+      id: contribution.id,
+      giftId: contribution.giftId,
+      status: contribution.status,
+      amountCents: contribution.amountCents,
+      quantity: contribution.quantity,
+      pixTxid: contribution.pixTxid,
+      createdAt: contribution.createdAt,
+    };
+
+    return { contribution: receipt, updatedGift };
   },
 };

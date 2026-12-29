@@ -33,16 +33,16 @@ export function PublicGiftListExperience({
     );
 
     if (
-      result.contribution.isMessagePublic &&
-      result.contribution.guestMessage
+      result.submittedGuest.isMessagePublic &&
+      result.submittedGuest.guestMessage
     ) {
       const nextMessage: PublicGuestMessage = {
         id: result.contribution.id,
-        giftListId: result.contribution.giftListId,
+        giftListId: result.updatedGift.giftListId,
         giftId: result.contribution.giftId,
         giftTitle: result.updatedGift.title,
-        guestName: result.contribution.guestName,
-        guestMessage: result.contribution.guestMessage,
+        guestName: result.submittedGuest.guestName,
+        guestMessage: result.submittedGuest.guestMessage,
         createdAt: result.contribution.createdAt,
       };
       setMessages((current) => [
@@ -52,7 +52,7 @@ export function PublicGiftListExperience({
     }
 
     setToastMessage(
-      `Obrigado, ${result.contribution.guestName}! Sua participação em "${result.updatedGift.title}" foi registrada.`
+      `Obrigado, ${result.submittedGuest.guestName}! Sua participação em "${result.updatedGift.title}" foi registrada.`
     );
     router.refresh();
   }

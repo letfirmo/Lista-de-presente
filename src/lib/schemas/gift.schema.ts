@@ -54,18 +54,21 @@ export const giftInputSchema = z
       .number()
       .int('O valor deve ser inteiro em centavos.')
       .positive('O valor deve ser maior que zero.')
+      .max(100_000_000, 'O valor excede o limite permitido.')
       .nullable()
       .optional(),
     targetAmountCents: z
       .number()
       .int('A meta deve ser inteira em centavos.')
       .positive('A meta deve ser maior que zero.')
+      .max(100_000_000, 'O valor excede o limite permitido.')
       .nullable()
       .optional(),
     minContributionCents: z
       .number()
       .int('A contribuição mínima deve ser inteira em centavos.')
       .positive('A contribuição mínima deve ser maior que zero.')
+      .max(100_000_000, 'O valor excede o limite permitido.')
       .nullable()
       .optional(),
     allowOverfunding: z.boolean().default(false),
