@@ -203,6 +203,8 @@ ALTER TABLE public.gifts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contributions ENABLE ROW LEVEL SECURITY;
 
 -- 7.1 delivery_addresses: Owner only (zero public direct access)
+REVOKE ALL ON public.delivery_addresses FROM anon;
+
 CREATE POLICY "delivery_addresses_owner_all"
   ON public.delivery_addresses
   FOR ALL
@@ -238,8 +240,9 @@ CREATE POLICY "gift_lists_owner_all"
   USING (owner_id = auth.uid())
   WITH CHECK (owner_id = auth.uid());
 
--- 7.3 gifts: Public read for non-hidden gifts of active lists; Owner full CRUD
+-- 7.3 gifts: Public read for non-hidden gifts of active lists (without delivery_address_id); Owner full CRUD
 REVOKE ALL ON public.gifts FROM anon;
+REVOKE SELECT ON public.gifts FROM authenticated;
 GRANT SELECT (
   id,
   gift_list_id,
@@ -260,7 +263,7 @@ GRANT SELECT (
   sort_order,
   created_at,
   updated_at
-) ON public.gifts TO anon;
+) ON public.gifts TO anon, authenticated;
 
 CREATE POLICY "gifts_public_read_active"
   ON public.gifts
@@ -298,7 +301,41 @@ CREATE POLICY "gifts_owner_all"
   );
 
 -- 7.4 contributions: Owner full read/update; Guest writes ONLY via atomic RPC
+-- Public read limited strictly to non-PII message columns for active public mural
 REVOKE ALL ON public.contributions FROM anon;
+GRANT SELECT (
+  id,
+  gift_list_id,
+  gift_id,
+  guest_name,
+  guest_message,
+  is_message_public,
+  status,
+  created_at
+) ON public.contributions TO anon;
+
+CREATE POLICY "contributions_public_messages_read"
+  ON public.contributions
+  FOR SELECT
+  TO anon
+  USING (
+    is_message_public = true
+    AND status <> 'CANCELLED'
+    AND guest_message IS NOT NULL
+    AND char_length(trim(guest_message)) > 0
+    AND EXISTS (
+      SELECT 1
+      FROM public.gift_lists gl
+      WHERE gl.id = contributions.gift_list_id
+        AND gl.is_active = true
+    )
+    AND EXISTS (
+      SELECT 1
+      FROM public.gifts g
+      WHERE g.id = contributions.gift_id
+        AND g.status <> 'HIDDEN'
+    )
+  );
 
 CREATE POLICY "contributions_owner_select"
   ON public.contributions
@@ -335,7 +372,8 @@ CREATE POLICY "contributions_owner_update"
   );
 
 -- 7.5 Safe public mural view (exposes only public guest messages, zero PII)
-CREATE OR REPLACE VIEW public.public_guest_messages AS
+CREATE OR REPLACE VIEW public.public_guest_messages
+WITH (security_invoker = true) AS
 SELECT
   c.id,
   c.gift_list_id,
@@ -533,7 +571,7 @@ BEGIN
   FROM public.gift_lists gl
   WHERE gl.id = v_contrib.gift_list_id;
 
-  IF v_owner_id <> auth.uid() THEN
+  IF auth.uid() IS NULL OR v_owner_id IS DISTINCT FROM auth.uid() THEN
     RAISE EXCEPTION 'FORBIDDEN';
   END IF;
 
@@ -542,6 +580,35 @@ BEGIN
   FROM public.gifts g
   WHERE g.id = v_contrib.gift_id
   FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'GIFT_NOT_FOUND';
+  END IF;
+
+  -- Guard reactivation (CANCELLED -> CONFIRMED) against exceeding stock or target
+  IF v_contrib.status = 'CANCELLED' AND p_new_status = 'CONFIRMED' THEN
+    IF v_gift.type = 'CROWDFUNDING' THEN
+      SELECT COALESCE(SUM(amount_cents), 0)
+        INTO v_total_collected
+      FROM public.contributions
+      WHERE gift_id = v_gift.id AND status <> 'CANCELLED';
+
+      IF NOT v_gift.allow_overfunding
+         AND v_gift.target_amount_cents IS NOT NULL
+         AND (v_total_collected + COALESCE(v_contrib.amount_cents, 0)) > v_gift.target_amount_cents THEN
+        RAISE EXCEPTION 'EXCEEDS_CROWDFUNDING_TARGET';
+      END IF;
+    ELSE
+      SELECT COALESCE(SUM(quantity), 0)
+        INTO v_total_claimed
+      FROM public.contributions
+      WHERE gift_id = v_gift.id AND status <> 'CANCELLED';
+
+      IF (v_total_claimed + v_contrib.quantity) > v_gift.quantity_total THEN
+        RAISE EXCEPTION 'GIFT_ALREADY_RESERVED';
+      END IF;
+    END IF;
+  END IF;
 
   UPDATE public.contributions
   SET status = p_new_status,
