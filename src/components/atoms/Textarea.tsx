@@ -16,7 +16,7 @@ export function Textarea({
       rows={rows}
       aria-invalid={hasError || undefined}
       className={[
-        'w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-stone-900',
+        'w-full rounded-xl border bg-white px-3.5 py-2.5 text-base text-stone-900 sm:text-sm',
         'placeholder:text-stone-400 transition-colors resize-none',
         'focus:outline-none focus:ring-2 focus:ring-offset-0',
         'disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500',

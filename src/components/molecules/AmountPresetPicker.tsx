@@ -1,7 +1,11 @@
 'use client';
 
+import { useId } from 'react';
+
 import { CurrencyInput } from '@/components/atoms';
 import { formatCentsToBrl } from '@/lib/formatters/currency';
+
+import { FormField } from './FormField';
 
 export interface AmountPresetPickerProps {
   presetsCents: number[];
@@ -20,6 +24,7 @@ export function AmountPresetPicker({
   maxCents,
   error,
 }: AmountPresetPickerProps) {
+  const customAmountId = useId();
   const availablePresets = presetsCents.filter((preset) => {
     if (minCents && preset < minCents) {
       return false;
@@ -42,7 +47,7 @@ export function AmountPresetPicker({
                 type="button"
                 onClick={() => onChangeCents(preset)}
                 className={[
-                  'cursor-pointer rounded-full border px-3.5 py-2 text-sm font-medium transition-colors',
+                  'inline-flex min-h-10 cursor-pointer items-center rounded-full border px-3.5 py-2 text-sm font-medium transition-colors',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1',
                   isSelected
                     ? 'border-emerald-700 bg-emerald-700 text-white shadow-xs'
@@ -58,7 +63,7 @@ export function AmountPresetPicker({
               type="button"
               onClick={() => onChangeCents(maxCents)}
               className={[
-                'cursor-pointer rounded-full border px-3.5 py-2 text-sm font-medium transition-colors',
+                'inline-flex min-h-10 cursor-pointer items-center rounded-full border px-3.5 py-2 text-sm font-medium transition-colors',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1',
                 valueCents === maxCents
                   ? 'border-emerald-700 bg-emerald-700 text-white shadow-xs'
@@ -71,15 +76,13 @@ export function AmountPresetPicker({
         </div>
       )}
 
-      <div className="space-y-1.5">
-        <label
-          htmlFor="crowdfunding-custom-amount"
-          className="block text-sm font-medium text-stone-800"
-        >
-          Ou digite outro valor
-        </label>
+      <FormField
+        label="Ou digite outro valor"
+        htmlFor={customAmountId}
+        error={error}
+      >
         <CurrencyInput
-          id="crowdfunding-custom-amount"
+          id={customAmountId}
           valueCents={valueCents}
           onChangeCents={onChangeCents}
           hasError={Boolean(error)}
@@ -95,12 +98,7 @@ export function AmountPresetPicker({
             <span>Saldo restante: {formatCentsToBrl(maxCents)}</span>
           ) : null}
         </div>
-        {error && (
-          <p className="text-xs font-medium text-rose-600" role="alert">
-            {error}
-          </p>
-        )}
-      </div>
+      </FormField>
     </div>
   );
 }

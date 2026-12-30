@@ -99,22 +99,29 @@ export function GiftCard({ gift, onSelect }: GiftCardProps) {
           </div>
         )}
 
-        <div className="absolute top-3 right-3 left-3 flex flex-wrap items-center justify-between gap-2">
-          <GiftTypeBadge type={gift.type} className="shadow-xs backdrop-blur-xs" />
-          <GiftStatusBadge
-            status={gift.status}
-            className="shadow-xs backdrop-blur-xs"
+        <div className="absolute top-2.5 left-2.5">
+          <GiftTypeBadge
+            type={gift.type}
+            className="text-[11px] shadow-xs backdrop-blur-xs sm:text-xs"
           />
         </div>
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="space-y-1.5">
-          {gift.category && (
-            <Badge variant="neutral" className="text-[11px]">
-              {gift.category}
-            </Badge>
-          )}
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            {gift.category ? (
+              <Badge variant="neutral" className="text-[11px]">
+                {gift.category}
+              </Badge>
+            ) : (
+              <span />
+            )}
+            <GiftStatusBadge
+              status={gift.status}
+              className="text-[11px] sm:text-xs"
+            />
+          </div>
           <h3 className="text-base font-semibold leading-snug text-stone-900">
             {gift.title}
           </h3>

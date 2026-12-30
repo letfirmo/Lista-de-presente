@@ -42,7 +42,7 @@ export function ToastBanner({
           type="button"
           onClick={onDismiss}
           aria-label="Fechar aviso"
-          className="cursor-pointer rounded-full p-0.5 text-stone-500 transition-colors hover:bg-black/5 hover:text-stone-800"
+          className="-mt-1 -mr-1 inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-black/5 hover:text-stone-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 
 import { Button, Input, Textarea } from '@/components/atoms';
 import { FormField, ToastBanner } from '@/components/molecules';
@@ -34,6 +34,12 @@ export function GuestConfirmationForm({
   backLabel = 'Voltar',
   helperBanner,
 }: GuestConfirmationFormProps) {
+  const formId = useId();
+  const websiteId = `${formId}-website`;
+  const nameId = `${formId}-name`;
+  const contactId = `${formId}-contact`;
+  const messageId = `${formId}-message`;
+
   const [guestName, setGuestName] = useState('');
   const [guestContact, setGuestContact] = useState('');
   const [guestMessage, setGuestMessage] = useState('');
@@ -63,9 +69,9 @@ export function GuestConfirmationForm({
 
       {/* Lightweight anti-bot honeypot field */}
       <div className="hidden" aria-hidden="true">
-        <label htmlFor="guest-website">Website</label>
+        <label htmlFor={websiteId}>Website</label>
         <input
-          id="guest-website"
+          id={websiteId}
           name="website"
           type="text"
           tabIndex={-1}
@@ -77,12 +83,12 @@ export function GuestConfirmationForm({
 
       <FormField
         label="Seu nome"
-        htmlFor="guest-name"
+        htmlFor={nameId}
         required
         error={fieldErrors.guestName?.[0]}
       >
         <Input
-          id="guest-name"
+          id={nameId}
           name="guestName"
           placeholder="Ex.: Ana Paula e Pedro"
           value={guestName}
@@ -95,12 +101,12 @@ export function GuestConfirmationForm({
 
       <FormField
         label="WhatsApp ou e-mail (opcional)"
-        htmlFor="guest-contact"
+        htmlFor={contactId}
         helperText="Visível apenas para os anfitriões, nunca publicado na lista."
         error={fieldErrors.guestContact?.[0]}
       >
         <Input
-          id="guest-contact"
+          id={contactId}
           name="guestContact"
           placeholder="Ex.: (11) 99999-9999"
           value={guestContact}
@@ -112,11 +118,11 @@ export function GuestConfirmationForm({
 
       <FormField
         label="Deixe um recado (opcional)"
-        htmlFor="guest-message"
+        htmlFor={messageId}
         error={fieldErrors.guestMessage?.[0]}
       >
         <Textarea
-          id="guest-message"
+          id={messageId}
           name="guestMessage"
           rows={3}
           maxLength={600}
