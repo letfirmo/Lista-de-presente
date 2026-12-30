@@ -2,6 +2,7 @@ export {
   AmountPresetPicker,
   type AmountPresetPickerProps,
 } from './AmountPresetPicker';
+export { CopyButton, type CopyButtonProps } from './CopyButton';
 export {
   CrowdfundingProgress,
   type CrowdfundingProgressProps,
@@ -12,7 +13,6 @@ export {
 } from './DeliveryAddressCard';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { FormField, type FormFieldProps } from './FormField';
-export { GiftFilterBar, type GiftFilterBarProps } from './GiftFilterBar';
 export {
   GiftStatusBadge,
   type GiftStatusBadgeProps,
@@ -22,6 +22,10 @@ export {
   GuestMessageCard,
   type GuestMessageCardProps,
 } from './GuestMessageCard';
-export { PixQrCodeBox, type PixQrCodeBoxProps } from './PixQrCodeBox';
+export { ModalShell, type ModalShellProps } from './ModalShell';
 export { PriceDisplay, type PriceDisplayProps } from './PriceDisplay';
+export {
+  QuantityStepper,
+  type QuantityStepperProps,
+} from './QuantityStepper';
 export { ToastBanner, type ToastBannerProps } from './ToastBanner';

@@ -3,10 +3,12 @@
 import { Eye, MapPin } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button, ExternalLinkAnchor, ModalShell } from '@/components/atoms';
+import { Button, ExternalLinkAnchor } from '@/components/atoms';
 import {
   DeliveryAddressCard,
+  ModalShell,
   PriceDisplay,
+  QuantityStepper,
   ToastBanner,
 } from '@/components/molecules';
 import {
@@ -136,36 +138,12 @@ export function ExternalLinkModal({
             </p>
 
             {remainingQuantity > 1 && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5">
-                <span className="text-sm font-medium text-stone-800">
-                  Quantidade ({remainingQuantity} disponíveis)
-                </span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    disabled={quantity <= 1}
-                    aria-label="Diminuir quantidade"
-                  >
-                    -
-                  </Button>
-                  <span className="min-w-[1.75rem] text-center text-sm font-semibold text-stone-900">
-                    {quantity}
-                  </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setQuantity((q) => Math.min(remainingQuantity, q + 1))
-                    }
-                    disabled={quantity >= remainingQuantity}
-                    aria-label="Aumentar quantidade"
-                  >
-                    +
-                  </Button>
-                </div>
-              </div>
+              <QuantityStepper
+                label={`Quantidade (${remainingQuantity} disponíveis)`}
+                quantity={quantity}
+                max={remainingQuantity}
+                onChange={setQuantity}
+              />
             )}
 
             <Button fullWidth size="lg" onClick={() => setStep('reserve')}>

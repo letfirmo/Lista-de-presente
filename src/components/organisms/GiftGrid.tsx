@@ -4,12 +4,13 @@ import { SearchX } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/atoms';
-import { EmptyState, GiftFilterBar } from '@/components/molecules';
+import { EmptyState } from '@/components/molecules';
 import { useGiftFilters } from '@/features/gifts/hooks/useGiftFilters';
 import type { SubmitContributionResult } from '@/features/gifts/hooks/useReserveGift';
 import type { PublicGift } from '@/types/domain';
 
 import { GiftCard } from './GiftCard';
+import { GiftFilterBar } from './GiftFilterBar';
 import { GiftInteractionModal } from './GiftInteractionModal';
 
 export interface GiftGridProps {

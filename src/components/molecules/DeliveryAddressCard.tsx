@@ -2,8 +2,9 @@
 
 import { MapPin } from 'lucide-react';
 
-import { CopyButton } from '@/components/atoms';
 import type { RevealedDeliveryAddress } from '@/types/domain';
+
+import { CopyButton } from './CopyButton';
 
 export interface DeliveryAddressCardProps {
   address: RevealedDeliveryAddress;

@@ -4,7 +4,7 @@ import { CalendarDays, HeartHandshake, MessageSquareHeart, Sparkles } from 'luci
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
-import { CopyButton } from '@/components/atoms';
+import { CopyButton } from '@/components/molecules';
 import { formatEventDatePtBr } from '@/lib/formatters/date';
 import type { PublicGiftList } from '@/types/domain';
 
@@ -86,7 +86,7 @@ export function GiftListHero({
         </div>
 
         <div className="grid grid-cols-3 gap-2 border-t border-stone-100 pt-4 sm:gap-4">
-          <div className="rounded-xl bg-stone-50 p-3 text-center sm:text-left">
+          <div className="rounded-xl bg-stone-50 p-2.5 text-center sm:p-3 sm:text-left">
             <p className="text-lg font-bold text-stone-900 sm:text-xl">
               {availableGifts}
             </p>
@@ -94,7 +94,7 @@ export function GiftListHero({
               Disponíveis
             </p>
           </div>
-          <div className="rounded-xl bg-stone-50 p-3 text-center sm:text-left">
+          <div className="rounded-xl bg-stone-50 p-2.5 text-center sm:p-3 sm:text-left">
             <p className="text-lg font-bold text-stone-900 sm:text-xl">
               {totalGifts}
             </p>
@@ -104,7 +104,7 @@ export function GiftListHero({
           </div>
           <a
             href="#recados"
-            className="rounded-xl bg-emerald-50/70 p-3 text-center transition-colors hover:bg-emerald-50 sm:text-left"
+            className="rounded-xl bg-emerald-50/70 p-2.5 text-center transition-colors hover:bg-emerald-50 sm:p-3 sm:text-left"
           >
             <p className="inline-flex items-center justify-center gap-1 text-lg font-bold text-emerald-900 sm:justify-start sm:text-xl">
               <MessageSquareHeart

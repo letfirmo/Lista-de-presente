@@ -3,8 +3,7 @@
 import { RotateCcw, Search } from 'lucide-react';
 
 import { Button, Input } from '@/components/atoms';
-import type { GiftStatusFilter } from '@/features/gifts/hooks/useGiftFilters';
-import type { GiftType } from '@/types/domain';
+import type { GiftStatusFilter, GiftTypeFilter } from '@/types/domain';
 
 export interface GiftFilterBarProps {
   categories: string[];
@@ -14,8 +13,8 @@ export interface GiftFilterBarProps {
   onCategoryChange: (category: string) => void;
   selectedStatus: GiftStatusFilter;
   onStatusChange: (status: GiftStatusFilter) => void;
-  selectedType: 'ALL' | GiftType;
-  onTypeChange: (type: 'ALL' | GiftType) => void;
+  selectedType: GiftTypeFilter;
+  onTypeChange: (type: GiftTypeFilter) => void;
   totalCount: number;
   filteredCount: number;
   hasActiveFilters: boolean;
@@ -29,7 +28,7 @@ const STATUS_OPTIONS: { value: GiftStatusFilter; label: string }[] = [
   { value: 'UNAVAILABLE', label: 'Reservados / Concluídos' },
 ];
 
-const TYPE_OPTIONS: { value: 'ALL' | GiftType; label: string }[] = [
+const TYPE_OPTIONS: { value: GiftTypeFilter; label: string }[] = [
   { value: 'ALL', label: 'Todos os tipos' },
   { value: 'CASH_PIX', label: 'Pix' },
   { value: 'EXTERNAL_LINK', label: 'Loja Online' },
@@ -104,7 +103,7 @@ export function GiftFilterBar({
                   type="button"
                   onClick={() => onCategoryChange(category)}
                   className={[
-                    'shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors',
+                    'inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-full border px-3.5 py-2 text-sm font-medium transition-colors',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1',
                     isActive
                       ? 'border-emerald-700 bg-emerald-700 text-white'
@@ -133,7 +132,8 @@ export function GiftFilterBar({
                   type="button"
                   onClick={() => onStatusChange(option.value)}
                   className={[
-                    'shrink-0 cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
+                    'inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-lg border px-3 py-2 text-xs font-medium transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1',
                     isActive
                       ? 'border-stone-900 bg-stone-900 text-white'
                       : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50',
@@ -159,7 +159,8 @@ export function GiftFilterBar({
                   type="button"
                   onClick={() => onTypeChange(option.value)}
                   className={[
-                    'shrink-0 cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors',
+                    'inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-lg border px-3 py-2 text-xs font-medium transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1',
                     isActive
                       ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
                       : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50',

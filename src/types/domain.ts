@@ -17,6 +17,14 @@ export const GIFT_STATUSES = [
 
 export type GiftStatus = (typeof GIFT_STATUSES)[number];
 
+export type GiftStatusFilter =
+  | 'ALL'
+  | 'AVAILABLE'
+  | 'PARTIALLY_FUNDED'
+  | 'UNAVAILABLE';
+
+export type GiftTypeFilter = 'ALL' | GiftType;
+
 export const CONTRIBUTION_STATUSES = [
   'PENDING_CONFIRMATION',
   'CONFIRMED',

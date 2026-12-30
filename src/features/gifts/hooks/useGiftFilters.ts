@@ -2,19 +2,19 @@
 
 import { useMemo, useState } from 'react';
 
-import type { GiftType, PublicGift } from '@/types/domain';
+import type {
+  GiftStatusFilter,
+  GiftTypeFilter,
+  PublicGift,
+} from '@/types/domain';
 
-export type GiftStatusFilter =
-  | 'ALL'
-  | 'AVAILABLE'
-  | 'PARTIALLY_FUNDED'
-  | 'UNAVAILABLE';
+export type { GiftStatusFilter, GiftTypeFilter };
 
 export function useGiftFilters(gifts: PublicGift[]) {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedStatus, setSelectedStatus] = useState<GiftStatusFilter>('ALL');
-  const [selectedType, setSelectedType] = useState<'ALL' | GiftType>('ALL');
+  const [selectedType, setSelectedType] = useState<GiftTypeFilter>('ALL');
 
   const filteredGifts = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();

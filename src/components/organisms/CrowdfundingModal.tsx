@@ -1,10 +1,10 @@
 'use client';
 
-import { Button, ModalShell } from '@/components/atoms';
+import { Button } from '@/components/atoms';
 import {
   AmountPresetPicker,
   CrowdfundingProgress,
-  PixQrCodeBox,
+  ModalShell,
   ToastBanner,
 } from '@/components/molecules';
 import { useCrowdfundingContribution } from '@/features/crowdfunding/hooks/useCrowdfundingContribution';
@@ -16,6 +16,7 @@ import {
   type GuestConfirmationValues,
 } from './GuestConfirmationForm';
 import { ModalSuccessState } from './ModalSuccessState';
+import { PixQrCodeBox } from './PixQrCodeBox';
 
 export interface CrowdfundingModalProps {
   gift: PublicGift;

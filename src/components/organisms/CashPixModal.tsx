@@ -2,14 +2,20 @@
 
 import { useEffect, useState } from 'react';
 
-import { Button, ModalShell, Skeleton } from '@/components/atoms';
-import { PixQrCodeBox, PriceDisplay, ToastBanner } from '@/components/molecules';
+import { Button, Skeleton } from '@/components/atoms';
+import {
+  ModalShell,
+  PriceDisplay,
+  QuantityStepper,
+  ToastBanner,
+} from '@/components/molecules';
 import { useReserveGift, type SubmitContributionResult } from '@/features/gifts/hooks/useReserveGift';
 import { usePixPayload } from '@/features/pix/hooks/usePixPayload';
 import type { PublicGift } from '@/types/domain';
 
 import { GuestConfirmationForm, type GuestConfirmationValues } from './GuestConfirmationForm';
 import { ModalSuccessState } from './ModalSuccessState';
+import { PixQrCodeBox } from './PixQrCodeBox';
 
 export interface CashPixModalProps {
   gift: PublicGift;
@@ -79,39 +85,23 @@ export function CashPixModal({
           )}
 
           {remainingQuantity > 1 && gift.priceCents && (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5">
-              <div>
-                <p className="text-sm font-medium text-stone-800">Quantidade</p>
-                <p className="text-xs text-stone-500">
-                  {remainingQuantity} cotas disponíveis (<PriceDisplay cents={gift.priceCents} size="sm" className="text-xs text-stone-600" /> cada)
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  disabled={quantity <= 1 || pix.isLoading}
-                  aria-label="Diminuir quantidade"
-                >
-                  -
-                </Button>
-                <span className="min-w-[1.75rem] text-center text-sm font-semibold text-stone-900">
-                  {quantity}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    setQuantity((q) => Math.min(remainingQuantity, q + 1))
-                  }
-                  disabled={quantity >= remainingQuantity || pix.isLoading}
-                  aria-label="Aumentar quantidade"
-                >
-                  +
-                </Button>
-              </div>
-            </div>
+            <QuantityStepper
+              quantity={quantity}
+              max={remainingQuantity}
+              onChange={setQuantity}
+              disabled={pix.isLoading}
+              helperText={
+                <>
+                  {remainingQuantity} cotas disponíveis (
+                  <PriceDisplay
+                    cents={gift.priceCents}
+                    size="sm"
+                    className="text-xs text-stone-600"
+                  />{' '}
+                  cada)
+                </>
+              }
+            />
           )}
 
           {pix.errorMessage && (
@@ -132,7 +122,7 @@ export function CashPixModal({
           {pix.isLoading && !pix.payload && (
             <div className="space-y-3 rounded-2xl border border-stone-200 p-4">
               <Skeleton className="h-8 w-36" />
-              <Skeleton className="mx-auto h-[212px] w-[212px] rounded-xl" />
+              <Skeleton className="mx-auto aspect-square w-full max-w-[212px] rounded-xl" />
               <Skeleton className="h-12 w-full rounded-xl" />
             </div>
           )}

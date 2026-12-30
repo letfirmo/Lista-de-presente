@@ -3,10 +3,9 @@
 import { ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 
-import { CopyButton, Skeleton } from '@/components/atoms';
+import { Skeleton } from '@/components/atoms';
+import { CopyButton, PriceDisplay } from '@/components/molecules';
 import type { PixPayloadResult } from '@/types/domain';
-
-import { PriceDisplay } from './PriceDisplay';
 
 export interface PixQrCodeBoxProps {
   payload: PixPayloadResult;
@@ -42,7 +41,7 @@ export function PixQrCodeBox({
 
       <div className="flex flex-col items-center justify-center rounded-xl bg-white p-4 shadow-xs">
         {isGeneratingQr || !qrCodeDataUrl ? (
-          <Skeleton className="h-[212px] w-[212px] rounded-xl" />
+          <Skeleton className="aspect-square w-full max-w-[212px] rounded-xl" />
         ) : (
           <Image
             src={qrCodeDataUrl}
@@ -50,7 +49,7 @@ export function PixQrCodeBox({
             width={212}
             height={212}
             unoptimized
-            className="h-[212px] w-[212px] rounded-lg"
+            className="aspect-square w-full max-w-[212px] rounded-lg"
           />
         )}
         <p className="mt-2 text-center text-xs text-stone-500">
@@ -59,9 +58,7 @@ export function PixQrCodeBox({
       </div>
 
       <div className="space-y-2">
-        <label className="block text-xs font-medium text-stone-700">
-          Pix Copia e Cola
-        </label>
+        <p className="text-xs font-medium text-stone-700">Pix Copia e Cola</p>
         <div className="rounded-xl border border-stone-200 bg-white px-3 py-2.5 font-mono text-[11px] leading-relaxed break-all text-stone-600">
           {payload.brCode}
         </div>
